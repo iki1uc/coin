@@ -3,386 +3,160 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VEC · Virtual Marketplace · iki1uc</title>
-
+<meta name="color-scheme" content="dark">
+<title>VEC · Regelbasierte Markt-Demo · FIX5</title>
 <style>
-:root {
-  color-scheme: dark;
-  --bg: #090b12;
-  --panel: #111522;
-  --line: #252d40;
-  --text: #dce5f5;
-  --muted: #8490a5;
-  --gold: #ffd166;
-  --green: #52e0a1;
-  --red: #ff7272;
-  --blue: #8b9dff;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 20px;
-  background: var(--bg);
-  color: var(--text);
-  font: 15px/1.5 Consolas, monospace;
-}
-main { max-width: 1100px; margin: auto; }
-header, section {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px;
-  margin-bottom: 14px;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-h1, h2, p { margin-top: 0; }
-h1 { color: var(--gold); font-size: 1.35rem; margin-bottom: 4px; }
-h2 { font-size: 1rem; color: var(--blue); }
-.muted { color: var(--muted); }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-}
-.metric { border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
-.metric span { display: block; color: var(--muted); font-size: .8rem; }
-.metric strong { font-size: 1.4rem; }
-label { display: block; margin: 9px 0 4px; color: var(--muted); }
-input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: #090b12;
-  color: var(--text);
-  font: inherit;
-}
-input[type="range"] { padding: 0; }
-button {
-  padding: 9px 13px;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  background: #171d2b;
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-  margin: 8px 5px 0 0;
-}
-button:hover { border-color: var(--gold); }
-button.primary { color: var(--gold); border-color: var(--gold); }
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: #090b12;
-  color: var(--green);
-  min-height: 60px;
-}
-#log { max-height: 220px; overflow: auto; }
-.log-entry { border-bottom: 1px solid var(--line); padding: 5px 0; }
-.good { color: var(--green); }
-.warn { color: var(--gold); }
-.bad { color: var(--red); }
-button:focus-visible, input:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
+:root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel-alt:#0c101a;--line:#252d40;--text:#dce5f5;--muted:#9ba7bb;--gold:#ffd166;--green:#52e0a1;--red:#ff7272;--blue:#9aabff}
+*{box-sizing:border-box} body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:15px/1.55 Consolas,Monaco,monospace}
+main{max-width:1100px;margin:auto} header,section{margin-bottom:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+h1{margin:0 0 8px;color:var(--gold);font-size:1.35rem} h2{margin:0 0 12px;color:var(--blue);font-size:1rem}
+p{margin:8px 0} .muted{color:var(--muted)} .notice{border-left:3px solid var(--gold);padding-left:12px}
+.status{font-weight:bold} .good{color:var(--green)} .warn{color:var(--gold)} .bad{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.card{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-alt)}
+.card span{display:block;color:var(--muted);font-size:.82rem} .card strong{display:block;margin-top:3px;font-size:1.25rem;overflow-wrap:anywhere}
+label{display:block;margin:12px 0 4px;color:var(--muted)}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+input[type=range]{padding:0}
+button{margin:10px 6px 0 0;padding:9px 13px;border:1px solid var(--line);border-radius:7px;background:#171d2b;color:var(--text);cursor:pointer;font:inherit}
+button:hover{border-color:var(--gold)} button.primary{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+pre{min-height:56px;margin:0;padding:12px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:8px;background:var(--panel-alt);color:var(--green)}
+details{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px} summary{color:var(--blue);cursor:pointer}
+#log{max-height:220px;overflow:auto} .log-entry{padding:5px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){body{padding:10px}header,section{padding:14px}}
 </style>
 </head>
-
 <body>
 <main>
-  <header>
-    <div>
-      <h1>◈ VEC · Virtual Marketplace</h1>
-      <div class="muted">Regelbasierte Demo – keine echte Börse und keine Finanzberatung.</div>
-    </div>
-    <div id="status" aria-live="polite">● Bereit</div>
-  </header>
+<header><div><h1>VEC · Regelbasierte Markt-Demo · FIX5</h1>
+<p class="muted">Rechenbeispiel mit manuell gewählten Eingaben. Keine Live-Marktdaten, keine Börsenverbindung und keine tatsächliche Kauf- oder Verkaufsorder.</p>
+<p class="notice"><strong>Wichtig:</strong> „GO" ist nur das Ergebnis der unten dokumentierten Demo-Regeln. Es ist keine Handlungsaufforderung und keine Finanzberatung.</p>
+<p class="muted"><strong>FIX5 — was war kaputt:</strong> Alte Y-Formel machte GO mathematisch tot (Y−X = p×(impact−1) ≤ 0 — Gleichheit bei p=0 ODER impact=1; bei den Slider-Grenzen p≥1 also nur bei impact=1). Y ist jetzt neu. Reset setzt jetzt auch die Slider zurück. Korrektur FIX5: Gleichheit alte Formel = p=0 ODER impact=1, nicht nur impact=1. HALT bei Y≈X nutzt Epsilon statt Float-Gleichheit.</p></div>
+<div id="status" class="status" aria-live="polite">● Bereit</div></header>
 
-  <section>
-    <h2>Systemwerte</h2>
-    <div class="grid">
-      <div class="metric"><span>Passagen</span><strong id="door-count">0</strong></div>
-      <div class="metric"><span>Kontrollen</span><strong id="control-count">0</strong></div>
-      <div class="metric"><span>Trades</span><strong id="trade-count">0</strong></div>
-      <div class="metric"><span>Letzter GENIE-Score</span><strong id="last-score">–</strong></div>
-    </div>
-  </section>
+<section><h2>Ablauf</h2><p>Eingaben → COMMANDER-Impact → Marktwert und STAND → X/Y-Klassifikation → GENIE-Score → GO oder HALT</p>
+<p class="muted" id="decision-summary">Noch keine Bewertung. Öffne zuerst die Passage und starte dann eine Bewertung.</p></section>
 
-  <section>
-    <h2>Trade bewerten</h2>
-    <label for="item">Asset / Item</label>
-    <input id="item" maxlength="40" value="BTC" placeholder="z. B. BTC">
+<section><h2>Zähler und letzte Ergebnisse</h2><div class="grid">
+<div class="card"><span>Passagen geöffnet</span><strong id="door-count">0</strong></div>
+<div class="card"><span>Kontrollen aktiviert</span><strong id="control-count">0</strong></div>
+<div class="card"><span>Bewertungen</span><strong id="evaluation-count">0</strong></div>
+<div class="card"><span>GENIE-Score</span><strong id="last-score">–</strong></div>
+<div class="card"><span>COMMANDER-Impact</span><strong id="last-impact">–</strong></div>
+<div class="card"><span>STAND-Wert</span><strong id="last-stand">–</strong></div></div>
+<p class="muted">Der Zähler „Bewertungen" zählt Berechnungen, keine Trades.</p></section>
 
-    <label for="stability">Stabilität: <span id="stability-label">70</span></label>
-    <input id="stability" type="range" min="0" max="100" value="70">
+<section><h2>Eingaben</h2>
+<label for="item">Bezeichnung</label><input id="item" maxlength="40" value="BTC" autocomplete="off" placeholder="z. B. BTC">
+<label for="price">Preis p: <output id="price-value">100</output></label><input id="price" type="range" min="1" max="500" value="100">
+<label for="volume">Volumen v: <output id="volume-value">25</output></label><input id="volume" type="range" min="1" max="100" value="25">
+<label for="stability">Stabilität: <output id="stability-value">70</output></label><input id="stability" type="range" min="0" max="100" value="70">
+<label for="liquidity">Liquidität: <output id="liquidity-value">60</output></label><input id="liquidity" type="range" min="0" max="100" value="60">
+<label for="demand">Nachfrage: <output id="demand-value">80</output></label><input id="demand" type="range" min="0" max="100" value="80">
+<label for="supply">Angebot: <output id="supply-value">40</output></label><input id="supply" type="range" min="0" max="100" value="40">
+<label for="meta">Meta-Wert: <output id="meta-value">10</output></label><input id="meta" type="range" min="-50" max="100" value="10">
+<div><button id="control-button" type="button">Kontrolle aktivieren</button><button id="passage-button" type="button">Passage öffnen</button><button id="evaluate-button" class="primary" type="button">Bewertung berechnen</button><button id="reset-button" type="button">Zurücksetzen</button></div>
+<details><summary>Berechnungsregeln anzeigen</summary><pre>COMMANDER
+demandSignal = (Nachfrage - 50) / 50
+supplySignal = (Angebot - 50) / 50
+impact = clamp((demandSignal - supplySignal) × (0.5 + 0.5 × Liquidität/100) × (0.5 + 0.5 × Stabilität/100), -1, 1)
 
-    <label for="liquidity">Liquidität: <span id="liquidity-label">60</span></label>
-    <input id="liquidity" type="range" min="0" max="100" value="60">
+MARKT_STATION
+Marktwert = Preis × Volumen × Impact
+STAND = Marktwert
+Der Impact wird im STAND nicht erneut multipliziert.
+Hinweis: Bei negativem Impact ist STAND negativ — das ist ein Demo-Rechenwert, kein Preis.
 
-    <button id="control-btn">🔑 Kontrolle aktivieren</button>
-    <button id="door-btn">🚪 Passage öffnen</button>
-    <button class="primary" id="trade-btn">📊 Bewerten &amp; handeln</button>
-    <button id="auto-btn">▶ Auto starten</button>
-    <button id="reset-btn">⟲ Zurücksetzen</button>
-  </section>
+X — FIX5 unverändert
+Eingang = Preis + Volumen + Impact
 
-  <section>
-    <h2>Letzte Bewertung</h2>
-    <pre id="result">Noch keine Bewertung.</pre>
-  </section>
+Y — FIX5 NEU (alte Formel machte GO tot)
+Ausgang = Preis × (1 + Impact) + Volumen
+Begründung: Preis bewegt sich mit dem Impact, Volumen bleibt.
+Y − X = Impact × (Preis − 1). Bei Preis > 1 und Impact > 0 ist Y > X also wirklich erreichbar.
+Alte Formel: Ausgang = (Preis × Impact) + (Volumen + Impact) → Y−X = Preis×(Impact−1). Herleitung: Y−X = p×impact+v+impact−p−v−impact = p×(impact−1). ≤ 0 bei p≥0, impact≤1. Gleichheit bei p=0 ODER impact=1 — bei Slider p≥1 also nur bei impact=1, tot.
 
-  <section>
-    <h2>Y · Bewegungsmodul</h2>
-    <p class="muted">Berechnet IO, XI, Ausgang und Wirkung aus den GENIE-Eingaben.</p>
-    <pre id="y-output">Noch keine Berechnung.</pre>
-  </section>
+AUFSTEHEND
+Ausgang > Eingang UND Impact > 0
+Gleichheit gilt mit Epsilon (|Ausgang − Eingang| < 0,0001) als HALT, nicht mit exakter Float-Gleichheit.
 
-  <section>
-    <h2>YX · Meta-Universum</h2>
-    <p class="muted">Berechnet yx = (x × y) + q aus Score, Stabilität und Liquidität.</p>
-    <pre id="yx-output">Noch keine Berechnung.</pre>
-  </section>
+GENIE
+Score = round(Stabilität × 0.40 + Liquidität × 0.35 + Kontrolle × 0.15 + Vollständigkeit × 0.10)
+Kontrolle = 100, wenn aktiviert, sonst 0.
+Vollständigkeit = 100 — immer, weil eine leere Bezeichnung schon vorher abbricht. Sie variiert also nicht.
 
-  <section>
-    <h2>Systemlog</h2>
-    <div id="log" aria-live="polite"></div>
-  </section>
+GO — nur ein Weg, kein zweiter Pfad
+Beispiel Defaults: Impact 0,544 · X = 100+25+0,544 = 125,544 · Y = 100×(1+0,544)+25 = 179,4 · Y−X = 53,856 → AUFSTEHEND · GENIE = 70×0,4+60×0,35+100×0,15+100×0,1 = 77 → GO bei Passage + Kontrolle
+GO = Passage offen UND GENIE-Score mindestens 50 UND AUFSTEHEND
+Es gibt keinen zusätzlichen GO-Pfad über positiven Impact allein.
+Q-Bindung und YX werden angezeigt, entscheiden aber nicht über GO.
+Diese Kennzahlen sind Demo-Rechenwerte, keine Marktindikatoren.</pre></details></section>
+
+<section><h2>Bewertung</h2><pre id="result">Noch keine Bewertung.</pre></section>
+<section><h2>X · Eingang und Fall-Klassifikation</h2><pre id="x-result">Noch keine Berechnung.</pre></section>
+<section><h2>Y · Ausgang und Aufsteh-Klassifikation</h2><pre id="y-result">Noch keine Berechnung.</pre></section>
+<section><h2>Q / YX · zusätzliche Demo-Kennzahlen</h2><pre id="meta-result">Noch keine Berechnung.</pre></section>
+<section><h2>Aktivitätsprotokoll</h2><div id="log" aria-live="polite"></div></section>
 </main>
-
-<script type="module">
-import { Y } from "./y.js";
-import { YX } from "./yx.js";
-
+<script>
 "use strict";
-
-const system = {
-  control: false,
-  passage: false,
-  trades: 0,
-  doorCount: 0,
-  controlCount: 0,
-  lastScore: null,
-  autoTimer: null
-};
-
 const $ = id => document.getElementById(id);
-
-function log(message, className = "") {
-  const row = document.createElement("div");
-  row.className = `log-entry ${className}`;
-  row.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
-  $("log").prepend(row);
-
-  while ($("log").children.length > 40) {
-    $("log").lastElementChild.remove();
-  }
+const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
+const DEFAULTS = {item:"BTC", price:100, volume:25, stability:70, liquidity:60, demand:80, supply:40, meta:10};
+const state = {control:false, passage:false, evaluations:0, passagesOpened:0, controlsActivated:0};
+function addLog(message, className=""){const e=document.createElement("div");e.className=`log-entry ${className}`;e.textContent=`[${new Date().toLocaleTimeString()}] ${message}`;$("log").prepend(e);while($("log").children.length>40){$("log").lastElementChild.remove();}}
+function setStatus(m,c=""){$("status").textContent=m;$("status").className=`status ${c}`;}
+function updateCounters(){$("door-count").textContent=state.passagesOpened;$("control-count").textContent=state.controlsActivated;$("evaluation-count").textContent=state.evaluations;}
+function calculateImpact({stability,liquidity,demand,supply}){const d=(demand-50)/50,s=(supply-50)/50;return Number(clamp((d-s)*(0.5+0.5*liquidity/100)*(0.5+0.5*stability/100),-1,1).toFixed(4));}
+function classifyFall(i){if(i<-0.33)return"FALL STARK";if(i<0)return"FALL LEICHT";if(i===0)return"SEITWÄRTS";if(i>0.33)return"STEIGT STARK";return"STEIGT LEICHT";}
+function classifyRise(input,output,impact){if(output>input && impact>0)return"AUFSTEHEND";if(Math.abs(output-input)<0.0001)return"HALT";return"LIEGEND / FÄLLT";}
+function calculate(){
+  const item=$("item").value.trim();
+  if(!item){setStatus("● Bezeichnung fehlt","bad");addLog("Bewertung abgebrochen: Bitte eine Bezeichnung eingeben.","bad");$("item").focus();return;}
+  if(!state.passage){setStatus("● Passage geschlossen","warn");addLog("Bewertung blockiert: Bitte zuerst die Passage öffnen.","warn");return;}
+  const price=Number($("price").value),volume=Number($("volume").value),stability=Number($("stability").value),liquidity=Number($("liquidity").value),demand=Number($("demand").value),supply=Number($("supply").value),meta=Number($("meta").value);
+  const impact=calculateImpact({stability,liquidity,demand,supply});
+  const marketValue=price*volume*impact, stand=marketValue;
+  const xInput=price+volume+impact;
+  const yOutput=price*(1+impact)+volume; // FIX5: vorher (price*impact)+(volume+impact) = GO tot
+  const fall=classifyFall(impact), rise=classifyRise(xInput,yOutput,impact);
+  const completeness=100; // FIX5 ehrlich: leerer Name bricht vorher ab, also immer 100
+  const controlScore=state.control?100:0;
+  const genieScore=Math.round(stability*0.40+liquidity*0.35+controlScore*0.15+completeness*0.10);
+  const go=state.passage && genieScore>=50 && rise==="AUFSTEHEND";
+  const decision=go?"GO — Demo-Bedingungen erfüllt":"HALT — Demo-Bedingungen nicht erfüllt";
+  const qBinding=(stand/1000)+meta, yxValue=(genieScore*stability)+liquidity;
+  state.evaluations++; updateCounters();
+  $("last-score").textContent=genieScore;$("last-impact").textContent=impact;$("last-stand").textContent=stand.toFixed(2);
+  $("decision-summary").textContent=`Fall: ${fall} · Aufsteh: ${rise} · Ergebnis: ${decision}`;
+  $("result").textContent=`Bezeichnung: ${item}\nGENIE-Score: ${genieScore}/100\nImpact: ${impact}\nMarktwert: ${marketValue.toFixed(2)} = Preis × Volumen × Impact\nSTAND: ${stand.toFixed(2)} = Marktwert\nFALL: ${fall}\nAUFSTEH: ${rise}  (Y−X = ${(yOutput-xInput).toFixed(4)})\nENTSCHEID: ${decision}\n\nDies ist ausschließlich eine regelbasierte Demo-Ausgabe.\nEs wurde keine Order erstellt und kein Marktpreis abgerufen.`;
+  $("x-result").textContent=JSON.stringify({preis:price,volumen:volume,impact,eingang:xInput,fall},null,2);
+  $("y-result").textContent=JSON.stringify({preis:price,volumen:volume,impact,ausgang:yOutput,aufsteh:rise,differenz:yOutput-xInput},null,2);
+  $("meta-result").textContent=JSON.stringify({meta,qBindung:qBinding,yx:yxValue,hinweis:"Q und YX beeinflussen die GO/HALT-Entscheidung nicht."},null,2);
+  setStatus(`● ${decision}`,go?"good":"warn");
+  addLog(`${item}: Score ${genieScore}, Impact ${impact}, ${rise}, ${decision}`,go?"good":"warn");
 }
-
-function setStatus(text, className = "") {
-  $("status").textContent = text;
-  $("status").className = className;
+function activateControl(){state.control=true;state.controlsActivated++;$("control-button").disabled=true;addLog("Kontrolle aktiviert.");updateCounters();}
+function openPassage(){state.passage=true;state.passagesOpened++;$("passage-button").disabled=true;setStatus(state.control?"● Passage offen · Kontrolle aktiv":"● Passage offen · ohne Kontrolle",state.control?"good":"warn");addLog(state.control?"Passage geöffnet; Kontrolle ist aktiv.":"Passage geöffnet; Kontrolle ist nicht aktiv.");updateCounters();}
+function resetDemo(){
+  Object.assign(state,{control:false,passage:false,evaluations:0,passagesOpened:0,controlsActivated:0});
+  // FIX5: Slider + Ausgaben wirklich zurücksetzen, nicht nur State
+  for(const id of ["price","volume","stability","liquidity","demand","supply","meta"]){$(id).value=DEFAULTS[id];$(`${id}-value`).textContent=DEFAULTS[id];}
+  $("item").value=DEFAULTS.item;
+  $("control-button").disabled=false;$("passage-button").disabled=false;
+  $("result").textContent="Noch keine Bewertung.";$("x-result").textContent="Noch keine Berechnung.";$("y-result").textContent="Noch keine Berechnung.";$("meta-result").textContent="Noch keine Berechnung.";
+  $("decision-summary").textContent="Noch keine Bewertung. Öffne zuerst die Passage und starte dann eine Bewertung.";
+  $("last-score").textContent="–";$("last-impact").textContent="–";$("last-stand").textContent="–";$("log").replaceChildren();
+  setStatus("● Bereit");updateCounters();addLog("Demo zurückgesetzt (inkl. Slider).");
 }
-
-function updateUI() {
-  $("door-count").textContent = system.doorCount;
-  $("control-count").textContent = system.controlCount;
-  $("trade-count").textContent = system.trades;
-  $("last-score").textContent = system.lastScore ?? "–";
-}
-
-function activateControl() {
-  system.control = true;
-  system.controlCount++;
-  log("DOO/IT-Kontrolle aktiviert.", "good");
-  updateUI();
-}
-
-function openPassage() {
-  system.passage = true;
-  system.doorCount++;
-
-  setStatus(
-    system.control ? "● Kontrollierte Passage" : "● Passage ohne Kontrolle",
-    system.control ? "good" : "warn"
-  );
-
-  log(
-    system.control
-      ? "DOOR geöffnet – Kontrolle aktiv."
-      : "DOOR geöffnet – Hinweis: Kontrolle ist nicht aktiv.",
-    system.control ? "good" : "warn"
-  );
-
-  updateUI();
-}
-
-/*
-  Demo-Bewertung:
-  Stabilität 40 %, Liquidität 35 %, Kontrolle 15 %,
-  vollständige Eingabe 10 %.
-*/
-function GENIE_structure({ item, stability, liquidity, controlled }) {
-  const completeness = item.trim().length > 0 ? 100 : 0;
-  const controlScore = controlled ? 100 : 0;
-
-  const score = Math.round(
-    stability * 0.40 +
-    liquidity * 0.35 +
-    controlScore * 0.15 +
-    completeness * 0.10
-  );
-
-  let rating = "Niedrig";
-  if (score >= 75) rating = "Hoch";
-  else if (score >= 50) rating = "Mittel";
-
-  return {
-    id: `S-${Date.now()}`,
-    item: item.trim(),
-    score,
-    rating,
-    factors: { stability, liquidity, controlled }
-  };
-}
-
-function evaluateTrade() {
-  const item = $("item").value.trim();
-
-  if (!item) {
-    setStatus("● Item fehlt", "bad");
-    log("Bewertung abgebrochen: Bitte ein Item eingeben.", "bad");
-    $("item").focus();
-    return;
-  }
-
-  if (!system.passage) {
-    setStatus("● Passage geschlossen", "warn");
-    log("Trade blockiert: Öffne zuerst die Passage.", "warn");
-    return;
-  }
-
-  const stability = Number($("stability").value);
-  const liquidity = Number($("liquidity").value);
-
-  const result = GENIE_structure({
-    item,
-    stability,
-    liquidity,
-    controlled: system.control
-  });
-
-  // Y: p = Stabilität, v = Liquidität, i = Score als Anteil von 100.
-  const yResult = Y(stability, liquidity, result.score / 100);
-
-  // YX: x = Score, y = Stabilität, q = Liquidität.
-  const yxResult = YX(result.score, stability, liquidity);
-
-  system.trades++;
-  system.lastScore = result.score;
-
-  $("result").textContent =
-`ID: ${result.id}
-Item: ${result.item}
-GENIE-Score: ${result.score}/100 (${result.rating})
-
-Kriterien:
-• Stabilität: ${stability}/100 × 40 %
-• Liquidität: ${liquidity}/100 × 35 %
-• Kontrolle: ${system.control ? "aktiv (Bonus)" : "nicht aktiv"}
-• Regelbasierte Demo-Bewertung, kein Marktpreis.`;
-
-  $("y-output").textContent = JSON.stringify(yResult, null, 2);
-  $("yx-output").textContent = JSON.stringify(yxResult, null, 2);
-
-  setStatus(
-    `● Bewertung: ${result.rating}`,
-    result.score >= 75 ? "good" : "warn"
-  );
-
-  log(
-    `${result.item} bewertet: ${result.score}/100 (${result.rating}). Y und YX berechnet.`,
-    result.score >= 75 ? "good" : "warn"
-  );
-
-  updateUI();
-}
-
-function stopAuto() {
-  if (system.autoTimer !== null) {
-    clearInterval(system.autoTimer);
-    system.autoTimer = null;
-  }
-  $("auto-btn").textContent = "▶ Auto starten";
-}
-
-$("stability").addEventListener("input", event => {
-  $("stability-label").textContent = event.target.value;
-});
-
-$("liquidity").addEventListener("input", event => {
-  $("liquidity-label").textContent = event.target.value;
-});
-
-$("control-btn").addEventListener("click", activateControl);
-$("door-btn").addEventListener("click", openPassage);
-$("trade-btn").addEventListener("click", evaluateTrade);
-
-$("auto-btn").addEventListener("click", () => {
-  if (system.autoTimer !== null) {
-    stopAuto();
-    log("Automatik pausiert.");
-    return;
-  }
-
-  system.autoTimer = setInterval(() => {
-    if (!system.passage) openPassage();
-    evaluateTrade();
-  }, 3000);
-
-  $("auto-btn").textContent = "⏸ Auto pausieren";
-  log("Automatik gestartet – Bewertung alle 3 Sekunden.");
-});
-
-$("reset-btn").addEventListener("click", () => {
-  stopAuto();
-
-  system.control = false;
-  system.passage = false;
-  system.trades = 0;
-  system.doorCount = 0;
-  system.controlCount = 0;
-  system.lastScore = null;
-
-  $("result").textContent = "Noch keine Bewertung.";
-  $("y-output").textContent = "Noch keine Berechnung.";
-  $("yx-output").textContent = "Noch keine Berechnung.";
-  $("log").replaceChildren();
-
-  setStatus("● Bereit");
-  updateUI();
-  log("System zurückgesetzt.");
-});
-
-document.addEventListener("keydown", event => {
-  if (event.target.matches("input")) return;
-
-  if (event.key === "1") openPassage();
-  if (event.key === "2") activateControl();
-  if (event.key === "3") evaluateTrade();
-  if (event.key.toLowerCase() === "x") $("reset-btn").click();
-});
-
-updateUI();
-log("VEC bereit. Kein automatischer Start.");
+for(const id of ["price","volume","stability","liquidity","demand","supply","meta"]){$(id).addEventListener("input",e=>{$(`${id}-value`).textContent=e.target.value;});}
+$("control-button").addEventListener("click",activateControl);
+$("passage-button").addEventListener("click",openPassage);
+$("evaluate-button").addEventListener("click",calculate);
+$("reset-button").addEventListener("click",resetDemo);
+updateCounters();addLog("Bereit. Es erfolgt keine automatische Bewertung.");
 </script>
 </body>
 </html>
