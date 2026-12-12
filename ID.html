@@ -1,3 +1,48 @@
+<h2>MARKET_ID · Rechnungsraum</h2>
+
+<label>
+  Preis:
+  <input id="preis" type="number" value="0" step="any">
+</label>
+
+<label>
+  Volumen:
+  <input id="volumen" type="number" value="0" step="any">
+</label>
+
+<label>
+  Impuls:
+  <input id="impuls" type="number" value="0" step="any">
+</label>
+
+<button id="berechnen">MARKET_ID berechnen</button>
+<pre id="market-result">Werte eingeben und berechnen.</pre>
+
+<script>
 function MARKET_ID(markt) {
-    return markt.preis**2 + markt.volumen**2 + markt.impuls**2;
+  return markt.preis ** 2
+       + markt.volumen ** 2
+       + markt.impuls ** 2;
 }
+
+document.getElementById("berechnen").addEventListener("click", () => {
+  const markt = {
+    preis: Number(document.getElementById("preis").value),
+    volumen: Number(document.getElementById("volumen").value),
+    impuls: Number(document.getElementById("impuls").value)
+  };
+
+  if (!Object.values(markt).every(Number.isFinite)) {
+    document.getElementById("market-result").textContent =
+      "Fehler: Alle drei Werte müssen gültige Zahlen sein.";
+    return;
+  }
+
+  const score = MARKET_ID(markt);
+
+  document.getElementById("market-result").textContent =
+`MARKET_ID = preis² + volumen² + impuls²
+           = ${markt.preis}² + ${markt.volumen}² + ${markt.impuls}²
+           = ${score}`;
+});
+</script>
