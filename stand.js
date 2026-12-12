@@ -1,19 +1,16 @@
-export const MARKT_STATION = {
-    preis(t) { return t.p; },
-    volumen(t) { return t.v; },
-    impuls(t) { return t.i; },
+<pre id="markt-output">Bereit…</pre>
 
-    wert(t) {
-        return t.p * t.v * t.i;
-    },
+<script type="module">
+import { MARKT_STATION } from "./stand.js";
 
-    station(t) {
-        return {
-            axis: "MARKT",
-            preis: this.preis(t),
-            volumen: this.volumen(t),
-            impuls: this.impuls(t),
-            wert: this.wert(t)
-        };
-    }
+const trade = {
+  p: 100,  // Preis
+  v: 25,   // Volumen
+  i: 0.8   // Impuls
 };
+
+const station = MARKT_STATION.station(trade);
+
+document.getElementById("markt-output").textContent =
+  JSON.stringify(station, null, 2);
+</script>
