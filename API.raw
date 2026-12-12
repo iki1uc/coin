@@ -1,11 +1,31 @@
-NAME: VEC.VirtualMarketplace
-ID: VM01
-TYPE: Station
-ROLE: Market-Exchange
-MODE: active
-STATE: dynamic
-VECTOR: enabled
-GENIE: linked
-CONTROL: DOO/IT
-PASSAGE: DOOR
-API: required
+// virtual-marketplace.js
+export const VEC = {
+  NAME: "VEC.VirtualMarketplace",
+  ID: "VM01",
+  TYPE: "Station",
+  ROLE: "Market-Exchange",
+  MODE: "active",
+  STATE: "dynamic",
+  VECTOR: "enabled",
+  GENIE: "linked",
+  CONTROL: "DOO/IT",
+  PASSAGE: "DOOR",
+  API: "required"
+};
+
+export function info() {
+  return { ...VEC };
+}
+
+// Platzhalter: Verhalten/Regeln des Marktplatzes müssen noch festgelegt werden.
+export function exchange(order) {
+  if (!order || typeof order !== "object") {
+    throw new TypeError("exchange erwartet ein Order-Objekt");
+  }
+
+  return {
+    station: VEC.ID,
+    status: "received",
+    order
+  };
+}
