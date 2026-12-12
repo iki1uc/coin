@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VEC · Virtual Marketplace</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b12;
+  --panel: #111522;
+  --line: #252d40;
+  --text: #dce5f5;
+  --muted: #8490a5;
+  --gold: #ffd166;
+  --green: #52e0a1;
+  --red: #ff7272;
+  --blue: #8b9dff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px;
+  background: var(--bg); color: var(--text);
+  font: 15px/1.5 Consolas, monospace;
+}
+main { max-width: 1100px; margin: auto; }
+header, section {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 18px; margin-bottom: 14px;
+}
+header { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1, h2, p { margin-top: 0; }
+h1 { color: var(--gold); font-size: 1.35rem; margin-bottom: 4px; }
+h2 { font-size: 1rem; color: var(--blue); }
+.muted { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.metric { border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
+.metric span { display: block; color: var(--muted); font-size: .8rem; }
+.metric strong { font-size: 1.4rem; }
+label { display: block; margin: 9px 0 4px; color: var(--muted); }
+input {
+  width: 100%; padding: 10px; border-radius: 6px;
+  border: 1px solid var(--line); background: #090b12; color: var(--text);
+  font: inherit;
+}
+button {
+  padding: 9px 13px; border: 1px solid var(--line); border-radius: 7px;
+  background: #171d2b; color: var(--text); cursor: pointer;
+  font: inherit; margin: 8px 5px 0 0;
+}
+button:hover { border-color: var(--gold); }
+button.primary { color: var(--gold); border-color: var(--gold); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
+  padding: 12px; border-radius: 8px; background: #090b12;
+  color: var(--green); min-height: 80px;
+}
+#log { max-height: 220px; overflow: auto; }
+.log-entry { border-bottom: 1px solid var(--line); padding: 5px 0; }
+.good { color: var(--green); }
+.warn { color: var(--gold); }
+.bad { color: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>◈ VEC · Virtual Marketplace</h1>
+      <div class="muted">Regelbasierte Demo – keine echte Börse und keine Finanzberatung.</div>
+    </div>
+    <div id="status">● Bereit</div>
+  </header>
+
+  <section>
+    <h2>Systemwerte</h2>
+    <div class="grid">
+      <div class="metric"><span>Passagen</span><strong id="door-count">0</strong></div>
+      <div class="metric"><span>Kontrollen</span><strong id="control-count">0</strong></div>
+      <div class="metric"><span>Trades</span><strong id="trade-count">0</strong></div>
+      <div class="metric"><span>Letzter GENIE-Score</span><strong id="last-score">–</strong></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Trade bewerten</h2>
+    <label for="item">Asset / Item</label>
+    <input id="item" maxlength="40" value="BTC" placeholder="z. B. BTC">
+    <label for="stability">Stabilität: <span id="stability-label">70</span></label>
+    <input id="stability" type="range" min="0" max="100" value="70">
+    <label for="liquidity">Liquidität: <span id="liquidity-label">60</span></label>
+    <input id="liquidity" type="range" min="0" max="100" value="60">
+
+    <button id="control-btn">🔑 Kontrolle aktivieren</button>
+    <button id="door-btn">🚪 Passage öffnen</button>
+    <button class="primary" id="trade-btn">📊 Bewerten & handeln</button>
+    <button id="auto-btn">▶ Auto starten</button>
+    <button id="reset-btn">⟲ Zurücksetzen</button>
+  </section>
+
+  <section>
+    <h2>Letzte Bewertung</h2>
+    <pre id="result">Noch keine Bewertung.</pre>
+  </section>
+
+  <section>
+    <h2>Systemlog</h2>
+    <div id="log" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const system = {
+  control: false,
+  passage: false,
+  trades: 0,
+  doorCount: 0,
+  controlCount: 0,
+  lastScore: null,
+  autoTimer: null
+};
+
+const $ = id => document.getElementById(id);
+
+function log(message, className = "") {
+  const row = document.createElement("div");
+  row.className = `log-entry ${className}`;
+  row.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+  $("log").prepend(row);
+  while ($("log").children.length > 40) $("log").lastElementChild.remove();
+}
+
+function setStatus(text, className = "") {
+  $("status").textContent = text;
+  $("status").className = className;
+}
+
+function updateUI() {
+  $("door-count").textContent = system.doorCount;
+  $("control-count").textContent = system.controlCount;
+  $("trade-count").textContent = system.trades;
+  $("last-score").textContent = system.lastScore ?? "–";
+}
+
+function activateControl() {
+  system.control = true;
+  system.controlCount++;
+  log("DOO/IT-Kontrolle aktiviert.", "good");
+  updateUI();
+}
+
+function openPassage() {
+  system.passage = true;
+  system.doorCount++;
+  setStatus(system.control ? "● Kontrollierte Passage" : "● Passage ohne Kontrolle",
+            system.control ? "good" : "warn");
+  log(system.control
+    ? "DOOR geöffnet – Kontrolle aktiv."
+    : "DOOR geöffnet – Hinweis: Kontrolle ist nicht aktiv.",
+    system.control ? "good" : "warn");
+  updateUI();
+}
+
+/*
+  Transparente Demo-Bewertung:
+  Stabilität 40 %, Liquidität 35 %, Kontrollbonus 15 %,
+  vollständige Eingabe 10 %. Ergebnis wird auf 0–100 begrenzt.
+*/
+function GENIE_structure({ item, stability, liquidity, controlled }) {
+  const completeness = item.trim().length > 0 ? 100 : 0;
+  const controlScore = controlled ? 100 : 0;
+
+  const score = Math.round(
+    stability * 0.40 +
+    liquidity * 0.35 +
+    controlScore * 0.15 +
+    completeness * 0.10
+  );
+
+  let rating = "Niedrig";
+  if (score >= 75) rating = "Hoch";
+  else if (score >= 50) rating = "Mittel";
+
+  return {
+    id: `S-${Date.now()}`,
+    item: item.trim(),
+    score,
+    rating,
+    factors: { stability, liquidity, controlled }
+  };
+}
+
+function evaluateTrade() {
+  const item = $("item").value.trim();
+  if (!item) {
+    setStatus("● Item fehlt", "bad");
+    log("Bewertung abgebrochen: Bitte ein Item eingeben.", "bad");
+    $("item").focus();
+    return;
+  }
+
+  if (!system.passage) {
+    setStatus("● Passage geschlossen", "warn");
+    log("Trade blockiert: Öffne zuerst die Passage.", "warn");
+    return;
+  }
+
+  const result = GENIE_structure({
+    item,
+    stability: Number($("stability").value),
+    liquidity: Number($("liquidity").value),
+    controlled: system.control
+  });
+
+  system.trades++;
+  system.lastScore = result.score;
+
+  $("result").textContent =
+`ID: ${result.id}
+Item: ${result.item}
+GENIE-Score: ${result.score}/100 (${result.rating})
+
+Kriterien:
+• Stabilität: ${result.factors.stability}/100 × 40 %
+• Liquidität: ${result.factors.liquidity}/100 × 35 %
+• Kontrolle: ${result.factors.controlled ? "aktiv (Bonus)" : "nicht aktiv"}
+• Score ist eine regelbasierte Demo-Bewertung, kein Marktpreis.`;
+
+  setStatus(`● Bewertung: ${result.rating}`, result.score >= 75 ? "good" : "warn");
+  log(`${result.item} bewertet: ${result.score}/100 (${result.rating}).`,
+      result.score >= 75 ? "good" : "warn");
+  updateUI();
+}
+
+function stopAuto() {
+  if (system.autoTimer !== null) {
+    clearInterval(system.autoTimer);
+    system.autoTimer = null;
+  }
+  $("auto-btn").textContent = "▶ Auto starten";
+}
+
+$("stability").addEventListener("input", e => {
+  $("stability-label").textContent = e.target.value;
+});
+$("liquidity").addEventListener("input", e => {
+  $("liquidity-label").textContent = e.target.value;
+});
+
+$("control-btn").addEventListener("click", activateControl);
+$("door-btn").addEventListener("click", openPassage);
+$("trade-btn").addEventListener("click", evaluateTrade);
+
+$("auto-btn").addEventListener("click", () => {
+  if (system.autoTimer !== null) {
+    stopAuto();
+    log("Automatik pausiert.");
+    return;
+  }
+
+  system.autoTimer = setInterval(() => {
+    if (!system.passage) openPassage();
+    evaluateTrade();
+  }, 3000);
+
+  $("auto-btn").textContent = "⏸ Auto pausieren";
+  log("Automatik gestartet – Bewertung alle 3 Sekunden.");
+});
+
+$("reset-btn").addEventListener("click", () => {
+  stopAuto();
+  system.control = false;
+  system.passage = false;
+  system.trades = 0;
+  system.doorCount = 0;
+  system.controlCount = 0;
+  system.lastScore = null;
+  $("result").textContent = "Noch keine Bewertung.";
+  $("log").replaceChildren();
+  setStatus("● Bereit");
+  updateUI();
+  log("System zurückgesetzt.");
+});
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input")) return;
+  if (e.key === "1") openPassage();
+  if (e.key === "2") activateControl();
+  if (e.key === "3") evaluateTrade();
+  if (e.key.toLowerCase() === "x") $("reset-btn").click();
+});
+
+updateUI();
+log("VEC bereit. Kein automatischer Start.");
+</script>
+</body>
+</html>
