@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VEC · Virtual Marketplace</title>
+<title>VEC · Virtual Marketplace · iki1uc</title>
+
 <style>
 :root {
   color-scheme: dark;
@@ -19,50 +20,83 @@
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0; padding: 20px;
-  background: var(--bg); color: var(--text);
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
   font: 15px/1.5 Consolas, monospace;
 }
 main { max-width: 1100px; margin: auto; }
 header, section {
-  background: var(--panel); border: 1px solid var(--line);
-  border-radius: 12px; padding: 18px; margin-bottom: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
 }
-header { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
 h1, h2, p { margin-top: 0; }
 h1 { color: var(--gold); font-size: 1.35rem; margin-bottom: 4px; }
 h2 { font-size: 1rem; color: var(--blue); }
 .muted { color: var(--muted); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
 .metric { border: 1px solid var(--line); border-radius: 9px; padding: 12px; }
 .metric span { display: block; color: var(--muted); font-size: .8rem; }
 .metric strong { font-size: 1.4rem; }
 label { display: block; margin: 9px 0 4px; color: var(--muted); }
 input {
-  width: 100%; padding: 10px; border-radius: 6px;
-  border: 1px solid var(--line); background: #090b12; color: var(--text);
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #090b12;
+  color: var(--text);
   font: inherit;
 }
+input[type="range"] { padding: 0; }
 button {
-  padding: 9px 13px; border: 1px solid var(--line); border-radius: 7px;
-  background: #171d2b; color: var(--text); cursor: pointer;
-  font: inherit; margin: 8px 5px 0 0;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #171d2b;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  margin: 8px 5px 0 0;
 }
 button:hover { border-color: var(--gold); }
 button.primary { color: var(--gold); border-color: var(--gold); }
-button:disabled { opacity: .5; cursor: not-allowed; }
 pre {
-  white-space: pre-wrap; overflow-wrap: anywhere; margin: 0;
-  padding: 12px; border-radius: 8px; background: #090b12;
-  color: var(--green); min-height: 80px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #090b12;
+  color: var(--green);
+  min-height: 60px;
 }
 #log { max-height: 220px; overflow: auto; }
 .log-entry { border-bottom: 1px solid var(--line); padding: 5px 0; }
 .good { color: var(--green); }
 .warn { color: var(--gold); }
 .bad { color: var(--red); }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
 </style>
 </head>
+
 <body>
 <main>
   <header>
@@ -70,7 +104,7 @@ pre {
       <h1>◈ VEC · Virtual Marketplace</h1>
       <div class="muted">Regelbasierte Demo – keine echte Börse und keine Finanzberatung.</div>
     </div>
-    <div id="status">● Bereit</div>
+    <div id="status" aria-live="polite">● Bereit</div>
   </header>
 
   <section>
@@ -87,14 +121,16 @@ pre {
     <h2>Trade bewerten</h2>
     <label for="item">Asset / Item</label>
     <input id="item" maxlength="40" value="BTC" placeholder="z. B. BTC">
+
     <label for="stability">Stabilität: <span id="stability-label">70</span></label>
     <input id="stability" type="range" min="0" max="100" value="70">
+
     <label for="liquidity">Liquidität: <span id="liquidity-label">60</span></label>
     <input id="liquidity" type="range" min="0" max="100" value="60">
 
     <button id="control-btn">🔑 Kontrolle aktivieren</button>
     <button id="door-btn">🚪 Passage öffnen</button>
-    <button class="primary" id="trade-btn">📊 Bewerten & handeln</button>
+    <button class="primary" id="trade-btn">📊 Bewerten &amp; handeln</button>
     <button id="auto-btn">▶ Auto starten</button>
     <button id="reset-btn">⟲ Zurücksetzen</button>
   </section>
@@ -105,12 +141,27 @@ pre {
   </section>
 
   <section>
+    <h2>Y · Bewegungsmodul</h2>
+    <p class="muted">Berechnet IO, XI, Ausgang und Wirkung aus den GENIE-Eingaben.</p>
+    <pre id="y-output">Noch keine Berechnung.</pre>
+  </section>
+
+  <section>
+    <h2>YX · Meta-Universum</h2>
+    <p class="muted">Berechnet yx = (x × y) + q aus Score, Stabilität und Liquidität.</p>
+    <pre id="yx-output">Noch keine Berechnung.</pre>
+  </section>
+
+  <section>
     <h2>Systemlog</h2>
     <div id="log" aria-live="polite"></div>
   </section>
 </main>
 
-<script>
+<script type="module">
+import { Y } from "./y.js";
+import { YX } from "./yx.js";
+
 "use strict";
 
 const system = {
@@ -130,7 +181,10 @@ function log(message, className = "") {
   row.className = `log-entry ${className}`;
   row.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
   $("log").prepend(row);
-  while ($("log").children.length > 40) $("log").lastElementChild.remove();
+
+  while ($("log").children.length > 40) {
+    $("log").lastElementChild.remove();
+  }
 }
 
 function setStatus(text, className = "") {
@@ -155,19 +209,26 @@ function activateControl() {
 function openPassage() {
   system.passage = true;
   system.doorCount++;
-  setStatus(system.control ? "● Kontrollierte Passage" : "● Passage ohne Kontrolle",
-            system.control ? "good" : "warn");
-  log(system.control
-    ? "DOOR geöffnet – Kontrolle aktiv."
-    : "DOOR geöffnet – Hinweis: Kontrolle ist nicht aktiv.",
-    system.control ? "good" : "warn");
+
+  setStatus(
+    system.control ? "● Kontrollierte Passage" : "● Passage ohne Kontrolle",
+    system.control ? "good" : "warn"
+  );
+
+  log(
+    system.control
+      ? "DOOR geöffnet – Kontrolle aktiv."
+      : "DOOR geöffnet – Hinweis: Kontrolle ist nicht aktiv.",
+    system.control ? "good" : "warn"
+  );
+
   updateUI();
 }
 
 /*
-  Transparente Demo-Bewertung:
-  Stabilität 40 %, Liquidität 35 %, Kontrollbonus 15 %,
-  vollständige Eingabe 10 %. Ergebnis wird auf 0–100 begrenzt.
+  Demo-Bewertung:
+  Stabilität 40 %, Liquidität 35 %, Kontrolle 15 %,
+  vollständige Eingabe 10 %.
 */
 function GENIE_structure({ item, stability, liquidity, controlled }) {
   const completeness = item.trim().length > 0 ? 100 : 0;
@@ -195,6 +256,7 @@ function GENIE_structure({ item, stability, liquidity, controlled }) {
 
 function evaluateTrade() {
   const item = $("item").value.trim();
+
   if (!item) {
     setStatus("● Item fehlt", "bad");
     log("Bewertung abgebrochen: Bitte ein Item eingeben.", "bad");
@@ -208,12 +270,21 @@ function evaluateTrade() {
     return;
   }
 
+  const stability = Number($("stability").value);
+  const liquidity = Number($("liquidity").value);
+
   const result = GENIE_structure({
     item,
-    stability: Number($("stability").value),
-    liquidity: Number($("liquidity").value),
+    stability,
+    liquidity,
     controlled: system.control
   });
+
+  // Y: p = Stabilität, v = Liquidität, i = Score als Anteil von 100.
+  const yResult = Y(stability, liquidity, result.score / 100);
+
+  // YX: x = Score, y = Stabilität, q = Liquidität.
+  const yxResult = YX(result.score, stability, liquidity);
 
   system.trades++;
   system.lastScore = result.score;
@@ -224,14 +295,24 @@ Item: ${result.item}
 GENIE-Score: ${result.score}/100 (${result.rating})
 
 Kriterien:
-• Stabilität: ${result.factors.stability}/100 × 40 %
-• Liquidität: ${result.factors.liquidity}/100 × 35 %
-• Kontrolle: ${result.factors.controlled ? "aktiv (Bonus)" : "nicht aktiv"}
-• Score ist eine regelbasierte Demo-Bewertung, kein Marktpreis.`;
+• Stabilität: ${stability}/100 × 40 %
+• Liquidität: ${liquidity}/100 × 35 %
+• Kontrolle: ${system.control ? "aktiv (Bonus)" : "nicht aktiv"}
+• Regelbasierte Demo-Bewertung, kein Marktpreis.`;
 
-  setStatus(`● Bewertung: ${result.rating}`, result.score >= 75 ? "good" : "warn");
-  log(`${result.item} bewertet: ${result.score}/100 (${result.rating}).`,
-      result.score >= 75 ? "good" : "warn");
+  $("y-output").textContent = JSON.stringify(yResult, null, 2);
+  $("yx-output").textContent = JSON.stringify(yxResult, null, 2);
+
+  setStatus(
+    `● Bewertung: ${result.rating}`,
+    result.score >= 75 ? "good" : "warn"
+  );
+
+  log(
+    `${result.item} bewertet: ${result.score}/100 (${result.rating}). Y und YX berechnet.`,
+    result.score >= 75 ? "good" : "warn"
+  );
+
   updateUI();
 }
 
@@ -243,11 +324,12 @@ function stopAuto() {
   $("auto-btn").textContent = "▶ Auto starten";
 }
 
-$("stability").addEventListener("input", e => {
-  $("stability-label").textContent = e.target.value;
+$("stability").addEventListener("input", event => {
+  $("stability-label").textContent = event.target.value;
 });
-$("liquidity").addEventListener("input", e => {
-  $("liquidity-label").textContent = e.target.value;
+
+$("liquidity").addEventListener("input", event => {
+  $("liquidity-label").textContent = event.target.value;
 });
 
 $("control-btn").addEventListener("click", activateControl);
@@ -272,25 +354,31 @@ $("auto-btn").addEventListener("click", () => {
 
 $("reset-btn").addEventListener("click", () => {
   stopAuto();
+
   system.control = false;
   system.passage = false;
   system.trades = 0;
   system.doorCount = 0;
   system.controlCount = 0;
   system.lastScore = null;
+
   $("result").textContent = "Noch keine Bewertung.";
+  $("y-output").textContent = "Noch keine Berechnung.";
+  $("yx-output").textContent = "Noch keine Berechnung.";
   $("log").replaceChildren();
+
   setStatus("● Bereit");
   updateUI();
   log("System zurückgesetzt.");
 });
 
-document.addEventListener("keydown", e => {
-  if (e.target.matches("input")) return;
-  if (e.key === "1") openPassage();
-  if (e.key === "2") activateControl();
-  if (e.key === "3") evaluateTrade();
-  if (e.key.toLowerCase() === "x") $("reset-btn").click();
+document.addEventListener("keydown", event => {
+  if (event.target.matches("input")) return;
+
+  if (event.key === "1") openPassage();
+  if (event.key === "2") activateControl();
+  if (event.key === "3") evaluateTrade();
+  if (event.key.toLowerCase() === "x") $("reset-btn").click();
 });
 
 updateUI();
