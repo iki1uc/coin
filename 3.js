@@ -1,11 +1,3 @@
-// 3.js – Wirkung (Impuls)
-export function WIRKUNG(station) {
-    const impact = Math.random();
-
-    return {
-        ...station,
-        impact,
-        wirkung: station.wert * impact
-    };
-}
-
+const eingang = EINGANG(preis, volumen, impuls);
+const station = STATION(eingang);
+const ergebnis = WIRKUNG(station);
